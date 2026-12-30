@@ -1,0 +1,4 @@
+data/dossier.private.json
+.DS_Store
+node_modules/
+verify-screenshots/

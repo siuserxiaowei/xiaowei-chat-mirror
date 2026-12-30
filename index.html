@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIRROR · 00 — 微信 × AI 行为镜面档案</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="个人加密交互式行为镜面档案：基于微信与 AI 对话双轨记录的交叉画像。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141413'/%3E%3Crect x='11' y='11' width='10' height='10' rx='1.5' fill='%23f6f4ef' transform='rotate(45 16 16)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- LOCK GATE (Default View Until AES-GCM Decryption Succeeds) -->
+  <main id="lock-screen" class="lock-screen" aria-label="档案口令解锁">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-eyebrow">
+        <span class="dot-live" aria-hidden="true"></span>
+        <span>MIRROR · 00 · AES-256-GCM 端侧加密档案</span>
+      </div>
+      <h1 class="lock-title">行为镜面档案</h1>
+      <p class="lock-desc">
+        本页基于微信与 AI 对话双轨记录生成。为保护个人隐私，全部内容均在本地使用 AES-256-GCM 加密，公开仓库中不含任何明文数据；输入专属口令后仅在你的浏览器内存中即时解密渲染。
+      </p>
+
+      <div class="lock-meta-strip" aria-label="加密规格">
+        <div>
+          <span class="meta-k">加密算法</span>
+          <span class="meta-v">AES-256-GCM</span>
+        </div>
+        <div>
+          <span class="meta-k">密钥派生</span>
+          <span class="meta-v">PBKDF2 · 150k</span>
+        </div>
+        <div>
+          <span class="meta-k">数据驻留</span>
+          <span class="meta-v">纯端侧零明文</span>
+        </div>
+      </div>
+
+      <form id="unlock-form" class="unlock-form" autocomplete="off">
+        <label for="passphrase-input" class="sr-only">输入档案口令</label>
+        <div class="input-wrap">
+          <input
+            id="passphrase-input"
+            type="password"
+            placeholder="输入专属口令解锁档案…"
+            required
+            autofocus
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <button type="button" id="toggle-visibility" class="icon-btn" aria-label="显示或隐藏口令" title="显示/隐藏口令">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <button type="submit" id="unlock-btn" class="btn-primary">
+          <span id="unlock-btn-text">解密并进入档案</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <p id="unlock-error" class="unlock-error" role="alert" aria-live="polite"></p>
+      <p class="lock-footnote">
+        支持解锁后一键切换「完整原味 / 晒图脱敏」模式，方便随时截屏分享。
+      </p>
+    </div>
+  </main>
+
+  <!-- MAIN INTERACTIVE DOSSIER (Rendered Only After Client-Side Decryption) -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="topbar" id="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand" aria-label="返回顶部">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text" id="brand-codename">MIRROR · 00</span>
+        </a>
+
+        <nav class="topnav" aria-label="档案章节导航">
+          <a href="#faces">三副面孔</a>
+          <a href="#rhythm">24h 节律</a>
+          <a href="#radar">剪刀差与雷区</a>
+          <a href="#blindspots">四大盲区</a>
+          <a href="#protocols">收口契约</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="safe-mode-btn" class="pill-toggle" aria-pressed="false" title="一键模糊/替换敏感细节，方便截屏分享">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span id="safe-mode-label">完整原味</span>
+          </button>
+          <button type="button" id="lock-now-btn" class="btn-ghost" title="清除会话并重新锁定">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>锁定</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="safe-banner" class="safe-banner" hidden>
+      <div class="container safe-banner-inner">
+        <span>已开启<strong>晒图保护模式</strong>：已自动替换敏感原话、具体波动数字与私密细节，可放心截屏。</span>
+        <button type="button" id="exit-safe-btn" class="link-btn">恢复完整原味</button>
+      </div>
+    </div>
+
+    <main id="top">
+      <!-- HERO: High whitespace, clean editorial restraint -->
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="quiet-pill" id="hero-tagline"></div>
+          <h1 class="hero-title" id="hero-title"></h1>
+          <p class="hero-subtitle" id="hero-subtitle"></p>
+
+          <div class="hero-actions">
+            <a href="#faces" class="btn-primary">开始解剖三副面孔 <span aria-hidden="true">↓</span></a>
+            <button type="button" id="copy-summary-btn" class="btn-secondary">复制个人画像金句</button>
+          </div>
+
+          <div class="kpi-strip" id="kpi-strip" aria-label="核心样本指标"></div>
+        </div>
+      </section>
+
+      <!-- CORE SOUL QUOTE & BACKSTORY -->
+      <section class="section section-tinted">
+        <div class="container dossier-lead">
+          <blockquote class="soul-quote">
+            <p id="core-quote-text"></p>
+            <footer id="core-quote-source"></footer>
+          </blockquote>
+          <div class="backstory-box">
+            <span class="eyebrow">底层操作系统</span>
+            <p id="backstory-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 01: THREE FACES INTERACTIVE SWITCHER -->
+      <section id="faces" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MODULE 01 · 场景切换反差</span>
+              <h2 class="section-title">微信 × AI 交叉出的「三副面孔」</h2>
+            </div>
+            <p class="section-lead">点击切换不同对话场域，实时对照你在对外、亲密圈与 AI 后台的语气温度、口头禅与原话切片。</p>
+          </div>
+
+          <div class="face-tabs" role="tablist" aria-label="选择社交场域" id="face-tabs"></div>
+
+          <div class="face-stage" id="face-stage" role="tabpanel">
+            <div class="face-main">
+              <div class="face-badge-row">
+                <span class="face-badge" id="face-badge"></span>
+              </div>
+              <h3 class="face-headline" id="face-headline"></h3>
+              <p class="face-summary" id="face-summary"></p>
+
+              <div class="face-metrics" id="face-metrics"></div>
+
+              <div class="catchphrase-block">
+                <span class="sub-label">该场域高频语言指纹</span>
+                <div class="catchphrase-list" id="face-catchphrases"></div>
+              </div>
+            </div>
+
+            <div class="face-quotes">
+              <span class="sub-label">脱敏真实原话切片</span>
+              <div class="quote-stack" id="face-quotes"></div>
+            </div>
+          </div>
+
+          <div class="contrast-card">
+            <div class="contrast-head">
+              <span class="sub-label">量化对照</span>
+              <h4>台前与幕后的 4 组极端反差</h4>
+            </div>
+            <div class="contrast-grid" id="contrast-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 02: 24H DIGITAL RHYTHM -->
+      <section id="rhythm" class="section section-tinted">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MODULE 02 · 作息与吞吐波形</span>
+              <h2 class="section-title">24 小时数字节律：嘴上早睡，零点最精神</h2>
+            </div>
+            <div class="segmented" role="group" aria-label="节律视图切换" id="rhythm-filters">
+              <button type="button" class="seg-btn is-active" data-mode="all">全天 24 小时</button>
+              <button type="button" class="seg-btn" data-mode="night">聚焦深夜透支带</button>
+              <button type="button" class="seg-btn" data-mode="peaks">单日并发峰值榜</button>
+            </div>
+          </div>
+
+          <div class="rhythm-layout" id="rhythm-chart-view">
+            <div class="chart-card">
+              <div class="chart-legend">
+                <span><i class="swatch swatch-normal"></i>常规工作段</span>
+                <span><i class="swatch swatch-peak"></i>日内波峰（10h / 15h / 23h）</span>
+                <span><i class="swatch swatch-night"></i>凌晨透支带（00–04h · 754 条）</span>
+              </div>
+              <div class="svg-chart-wrap" id="hourly-chart" aria-label="24小时AI指令分布柱状图"></div>
+              <p class="chart-hint">点击或悬停任意小时柱体，右侧查看 AGY / Codex / Claude 三端精确分布。</p>
+            </div>
+
+            <aside class="inspector-card" id="hour-inspector" aria-live="polite">
+              <span class="eyebrow">时段切片透视</span>
+              <div class="inspector-hour" id="insp-hour">15:00 — 15:59</div>
+              <div class="inspector-total">
+                <strong id="insp-total">661</strong>
+                <span>条全年亲手指令</span>
+              </div>
+              <p class="inspector-note" id="insp-note"></p>
+              <div class="stack-bars" id="insp-bars"></div>
+            </aside>
+          </div>
+
+          <div class="peaks-panel" id="rhythm-peaks-view" hidden>
+            <div class="peaks-grid" id="peaks-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 03: RADAR & AI TRIGGERS -->
+      <section id="radar" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MODULE 03 · 能力剪刀差 & 情绪雷区</span>
+              <h2 class="section-title">95 分的长板，与 35 分的短板同时存在</h2>
+            </div>
+            <p class="section-lead">左侧点击任意维度查看实证打分；右侧点击 3 个特定雷区，拆解你为什么只对 AI 瞬间开炮。</p>
+          </div>
+
+          <div class="dual-lab">
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <span class="sub-label">8 维能力剪刀差雷达</span>
+                <span class="tag-quiet">悬停 / 点击节点查看依据</span>
+              </div>
+              <div class="radar-wrap" id="radar-chart"></div>
+              <div class="radar-detail" id="radar-detail" aria-live="polite"></div>
+            </div>
+
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <span class="sub-label">AI 暴躁触发器诊断仪</span>
+                <span class="tag-crimson">367 次开火 · 高度可预测</span>
+              </div>
+              <div class="trigger-tabs" id="trigger-tabs" role="tablist"></div>
+              <div class="trigger-panel" id="trigger-panel" role="tabpanel"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 04: FOUR BLINDSPOTS -->
+      <section id="blindspots" class="section section-tinted">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MODULE 04 · 真实盲区解剖</span>
+              <h2 class="section-title">4 个不太好听，但数据锤死的真问题</h2>
+            </div>
+            <button type="button" id="toggle-all-bs" class="btn-secondary">全部展开 / 收起</button>
+          </div>
+
+          <div class="blindspot-list" id="blindspot-list"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 05: ACTIONABLE PROTOCOLS -->
+      <section id="protocols" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MODULE 05 · 顺应天性的收口契约</span>
+              <h2 class="section-title">不劝你佛系，只帮你堵住最大漏斗</h2>
+            </div>
+            <div class="progress-badge" id="protocol-progress">
+              <span class="progress-ring-text">已勾选 <strong>0 / 7</strong> 项</span>
+            </div>
+          </div>
+
+          <div class="protocol-grid" id="protocol-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>MIRROR · 00 · 纯端侧 AES-256-GCM 解密呈现 · 勾选状态仅保存于本机浏览器 <code>localStorage</code></p>
+        <div class="footer-links">
+          <button type="button" id="reset-checks-btn" class="link-btn">重置勾选</button>
+          <span>·</span>
+          <a href="#top">回到顶部 ↑</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./encrypted-payload.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
